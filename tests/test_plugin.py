@@ -25,7 +25,9 @@ if TYPE_CHECKING:
 def _page(abs_src_path: str | None, *, src_path: str = "page.md") -> Page:
     return cast(
         Page,
-        SimpleNamespace(file=SimpleNamespace(abs_src_path=abs_src_path, src_path=src_path)),
+        SimpleNamespace(
+            file=SimpleNamespace(abs_src_path=abs_src_path, src_path=src_path, src_uri=src_path)
+        ),
     )
 
 
@@ -53,7 +55,7 @@ def test_on_page_markdown_without_repo_url() -> None:
     markdown = "[readme](../README.md)."
     page = _page("/repo/docs/page.md")
     config = _config(repo_url=None, config_file_path="/repo/mkdocs.yml")
-    files = cast(Files, SimpleNamespace())
+    files = Files([])
 
     assert plugin.on_page_markdown(markdown, page=page, config=config, files=files) == markdown
 
@@ -64,7 +66,7 @@ def test_on_page_markdown_without_backing_file() -> None:
     markdown = "[readme](../README.md)."
     page = _page(None)
     config = _config(repo_url=REPO, config_file_path="/repo/mkdocs.yml")
-    files = cast(Files, SimpleNamespace())
+    files = Files([])
 
     assert plugin.on_page_markdown(markdown, page=page, config=config, files=files) == markdown
 
@@ -87,7 +89,7 @@ def test_on_page_markdown_rewrites_links(tmp_path: Path) -> None:
         config_file_path=str(mkdocs_yml),
         edit_uri="edit/main/docs/",
     )
-    files = cast(Files, SimpleNamespace())
+    files = Files([])
 
     plugin.on_config(config)
     out = plugin.on_page_markdown(markdown, page=page, config=config, files=files)
@@ -113,7 +115,7 @@ def test_on_page_markdown_disabled_leaves_markdown() -> None:
     markdown = "[readme](../README.md)."
     page = _page("/repo/docs/page.md")
     config = _config(repo_url=REPO, config_file_path="/repo/mkdocs.yml")
-    files = cast(Files, SimpleNamespace())
+    files = Files([])
 
     assert plugin.on_page_markdown(markdown, page=page, config=config, files=files) == markdown
 
@@ -133,7 +135,7 @@ def _missing_target_setup(tmp_path: Path) -> tuple[SourceLinksPlugin, Page, MkDo
         config_file_path=str(mkdocs_yml),
         edit_uri="edit/main/docs/",
     )
-    files = cast(Files, SimpleNamespace())
+    files = Files([])
     return plugin, page, config, files
 
 
@@ -319,7 +321,7 @@ def test_on_page_markdown_passes_forge_to_rewrite(tmp_path: Path) -> None:
         config_file_path=str(mkdocs_yml),
         edit_uri="edit/main/docs/",
     )
-    files = cast(Files, SimpleNamespace())
+    files = Files([])
 
     with patch("mkdocs_source_links.plugin.rewrite_repo_parent_links") as rewrite_mock:
         rewrite_mock.return_value = markdown
@@ -347,7 +349,7 @@ def _rewrite_logging_setup(tmp_path: Path) -> tuple[SourceLinksPlugin, Page, MkD
         config_file_path=str(mkdocs_yml),
         edit_uri="edit/main/docs/",
     )
-    files = cast(Files, SimpleNamespace())
+    files = Files([])
     return plugin, page, config, files
 
 
@@ -558,7 +560,7 @@ def test_unknown_forge_warns_once_per_build(
         config_file_path=str(mkdocs_yml),
         edit_uri="edit/main/docs/",
     )
-    files = cast(Files, SimpleNamespace())
+    files = Files([])
     markdown = "[readme](../README.md) and [src](../src.py)."
 
     plugin.on_config(config)
@@ -591,7 +593,7 @@ def test_unknown_forge_silent_with_explicit_forge_override(
         config_file_path=str(mkdocs_yml),
         edit_uri="edit/main/docs/",
     )
-    files = cast(Files, SimpleNamespace())
+    files = Files([])
 
     plugin.on_config(config)
     with caplog.at_level(logging.WARNING):
@@ -620,7 +622,7 @@ def test_log_rewrites_verbose_logs_skipped_shared_image_ref_label(
         config_file_path=str(mkdocs_yml),
         edit_uri="edit/main/docs/",
     )
-    files = cast(Files, SimpleNamespace())
+    files = Files([])
     markdown = "[docs][ref]\n![docs]\n\n[docs]: ../img.png\n"
 
     plugin.on_config(config)

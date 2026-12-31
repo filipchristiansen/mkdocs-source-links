@@ -716,3 +716,23 @@ def test_rewrite_uses_branch(repo_tree: Path) -> None:
         view_ref=ViewRef("master", "branch"),
     )
     assert out == f"[env]({REPO}/blob/master/env.example)."
+
+
+def test_rewrite_leaves_site_files_unchanged(repo_tree: Path) -> None:
+    checked: list[str] = []
+
+    def is_site_file(target: str) -> bool:
+        checked.append(target)
+        return target == "../env.example"
+
+    out = rewrite_repo_parent_links(
+        "[a](../env.example#top) [b](../src.py)\n\n[c]: ../env.example\n",
+        page_abs_path=repo_tree / "docs" / "page.md",
+        repo_root=repo_tree,
+        repo_url=REPO,
+        view_ref=ViewRef("main", "branch"),
+        is_site_file=is_site_file,
+    )
+
+    assert out == f"[a](../env.example#top) [b]({REPO}/blob/main/src.py)\n\n[c]: ../env.example\n"
+    assert checked == ["../env.example", "../src.py", "../env.example"]

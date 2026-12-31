@@ -62,7 +62,7 @@ Use `mkdocs build -f path/to/mkdocs.yml` when the config is not in the current d
 | Titled link | `[x](../path "title")` | Title preserved |
 | Angle-bracket destination | `[x](<../path with spaces>)` | Spaces percent-encoded in output |
 | Line fragment | `[x](../src/foo.py#L10-L20)` | Translated per forge — see [Limitations](limitations.md#line-anchors) |
-| In-`docs/` page link | `[other](other.md)` | Unchanged; MkDocs resolves it |
+| In-`docs/` page link | `[other](other.md)`, `[api](../reference/api.md)` | Unchanged; MkDocs resolves it |
 
 ### Don't (left unchanged)
 
