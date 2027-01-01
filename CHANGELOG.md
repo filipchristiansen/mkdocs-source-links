@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
 ### Added
 
 - Support for Python 3.14 and 3.15: CI now runs the test suite on both, and the package declares them in its classifiers.
@@ -289,7 +291,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release: rewrite `](../path)` markdown links to GitHub `blob`/`tree` URLs in built HTML, leaving source files unchanged.
 - Optional `branch` config and branch resolution from `extra.git_branch` / `edit_uri`.
 
-[Unreleased]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.6.0...v0.7.0
