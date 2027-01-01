@@ -464,6 +464,7 @@ def test_mkdocs_build_leaves_links_between_docs_files_unchanged(tmp_path: Path) 
     (guide / "page.md").write_text(
         "[page](../reference/api.md)\n"
         "[anchor](../reference/api.md#usage)\n"
+        "[query](../reference/api.md?x=1)\n"
         "[encoded](../reference/my%20notes.md)\n"
         "[asset](../reference/data.csv)\n"
         "[by ref][api]\n"
@@ -482,13 +483,15 @@ def test_mkdocs_build_leaves_links_between_docs_files_unchanged(tmp_path: Path) 
     with (tmp_path / "mkdocs.yml").open("a") as config:
         config.write("exclude_docs: draft.md\n")
 
-    _run_mkdocs_build_site(tmp_path)
+    stderr = _run_mkdocs_build_stderr(tmp_path)
     html = (tmp_path / "site" / "guide" / "page" / "index.html").read_text()
 
+    assert "does not exist" not in stderr
     forge = "https://github.com/example/test-repo"
     for label, href in {
         "page": "../../reference/api/",
         "anchor": "../../reference/api/#usage",
+        "query": "../../reference/api/?x=1",
         "encoded": "../../reference/my%20notes/",
         "asset": "../../reference/data.csv",
         "by ref": "../../reference/api/",

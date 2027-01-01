@@ -7,19 +7,17 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Any, cast
+from typing import Any, cast
 from unittest.mock import patch
 
+import pytest
 from mkdocs.config.defaults import MkDocsConfig
-from mkdocs.structure.files import Files
+from mkdocs.structure.files import File, Files, InclusionLevel
 from mkdocs.structure.pages import Page
 
 from conftest import REPO
-from mkdocs_source_links.plugin import SourceLinksPlugin
+from mkdocs_source_links.plugin import SourceLinksPlugin, _is_site_file
 from mkdocs_source_links.ref import ResolvedViewRef, ViewRef
-
-if TYPE_CHECKING:
-    import pytest
 
 
 def _page(abs_src_path: str | None, *, src_path: str = "page.md") -> Page:
@@ -630,3 +628,34 @@ def test_log_rewrites_verbose_logs_skipped_shared_image_ref_label(
         plugin.on_page_markdown(markdown, page=page, config=config, files=files)
 
     assert "page.md: skipped [docs] reference definition (image reference label)" in caplog.text
+
+
+def _site_files() -> Files:
+    return Files(
+        [
+            File(path, src_dir=None, dest_dir="/site", use_directory_urls=True, inclusion=inclusion)
+            for path, inclusion in (
+                ("guide/page.md", InclusionLevel.UNDEFINED),
+                ("reference/api.md", InclusionLevel.UNDEFINED),
+                ("reference/my notes.md", InclusionLevel.UNDEFINED),
+                ("reference/draft.md", InclusionLevel.EXCLUDED),
+            )
+        ]
+    )
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["../reference/api.md", "../reference/my%20notes.md", "../reference/api.md?x=1"],
+)
+def test_is_site_file_finds_docs_file(target: str) -> None:
+    page = _page("/repo/docs/guide/page.md", src_path="guide/page.md")
+
+    assert _is_site_file(target, page=page, files=_site_files())
+
+
+@pytest.mark.parametrize("target", ["../reference/draft.md", "../reference/missing.md"])
+def test_is_site_file_rejects_excluded_or_unknown_file(target: str) -> None:
+    page = _page("/repo/docs/guide/page.md", src_path="guide/page.md")
+
+    assert not _is_site_file(target, page=page, files=_site_files())

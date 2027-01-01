@@ -6,7 +6,7 @@ import posixpath
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 from mkdocs.config import config_options
 from mkdocs.config.base import PlainConfigSchema
@@ -34,7 +34,11 @@ def _is_site_file(target: str, *, page: Page, files: Files) -> bool:
     Looks the target up the way MkDocs does when it resolves links between documentation files.
     """
     page_dir = posixpath.dirname(page.file.src_uri)
-    file = files.get_file_from_path(posixpath.normpath(posixpath.join(page_dir, unquote(target))))
+    # Mirrors MkDocs' own link lookup
+    # (_RelativePathTreeprocessor.path_to_url in mkdocs.structure.pages):
+    # drop the query, unquote, resolve against the page's directory.
+    path = unquote(urlsplit(target).path)
+    file = files.get_file_from_path(posixpath.normpath(posixpath.join(page_dir, path)))
     return file is not None and not file.inclusion.is_excluded()
 
 

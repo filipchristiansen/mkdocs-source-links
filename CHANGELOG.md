@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `../` links between files inside the docs directory (for example `[api](../reference/api.md)` in `docs/guide/page.md`) are left for MkDocs to resolve instead of being rewritten to forge URLs.
+- `../` links between files inside the docs directory (for example `[api](../reference/api.md)` in `docs/guide/page.md`) are left for MkDocs to resolve instead of being rewritten to forge URLs; such a link with a query string (for example `../reference/api.md?x=1`) no longer triggers a false "Link target does not exist" warning.
 
 ### Security
 
