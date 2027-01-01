@@ -20,9 +20,9 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          # Representative of the CI test matrix (3.11–3.13); see CONTRIBUTING.md.
-          version: "0.11.17"
-          python-version: "3.12"
+          version: "0.13.7"
+          # Oldest supported Python, same as CI's docs job; see CONTRIBUTING.md.
+          python-version: "3.11"
           enable-cache: true
           cache-python: true
           cache-suffix: docs

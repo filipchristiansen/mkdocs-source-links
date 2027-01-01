@@ -52,8 +52,8 @@ after CI passes.
    ```
 
 4. Open a pull request targeting `main` with a conventional title (for example `fix: ...`).
-   CI runs the same lint and test suite across Python 3.11-3.13. The Docs workflow builds
-   with Python 3.12 (a representative version from that matrix).
+   CI runs the same lint and test suite across Python 3.11-3.15. The Docs workflow builds
+   with Python 3.11, the same version as the docs check in CI.
 
 5. Include `Signed-off-by: Your Name <email@example.com>` in each commit message (see
    [Developer Certificate of Origin](https://github.com/filipchristiansen/mkdocs-source-links/blob/main/DCO1.1.md)). Use `git commit -s` to add this automatically. The **DCO** workflow enforces a
