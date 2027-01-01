@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
 ### Added
 
 - Support for Python 3.14 and 3.15: CI now runs the test suite on both, and the package declares them in its classifiers.
@@ -19,10 +21,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `../` links between files inside the docs directory (for example `[api](../reference/api.md)` in `docs/guide/page.md`) are left for MkDocs to resolve instead of being rewritten to forge URLs; such a link with a query string (for example `../reference/api.md?x=1`) no longer triggers a false "Link target does not exist" warning.
-
-### Security
-
-- Update certifi, filelock, and virtualenv to patched releases and constrain their minimum versions to prevent vulnerable resolutions.
 
 ## [0.7.2] - 2026-06-22
 
@@ -289,7 +287,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release: rewrite `](../path)` markdown links to GitHub `blob`/`tree` URLs in built HTML, leaving source files unchanged.
 - Optional `branch` config and branch resolution from `extra.git_branch` / `edit_uri`.
 
-[Unreleased]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/filipchristiansen/mkdocs-source-links/compare/v0.6.0...v0.7.0

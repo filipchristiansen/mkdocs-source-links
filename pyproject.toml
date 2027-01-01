@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mkdocs-source-links"
-version = "0.7.2"
+version = "0.8.0"
 description = "MkDocs plugin that makes relative links to files outside docs/ open on GitHub, GitLab and other forges."
 readme = "README.md"
 license = "MIT"
