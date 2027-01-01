@@ -22,10 +22,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `../` links between files inside the docs directory (for example `[api](../reference/api.md)` in `docs/guide/page.md`) are left for MkDocs to resolve instead of being rewritten to forge URLs; such a link with a query string (for example `../reference/api.md?x=1`) no longer triggers a false "Link target does not exist" warning.
 
-### Security
-
-- Update certifi, filelock, and virtualenv to patched releases and constrain their minimum versions to prevent vulnerable resolutions.
-
 ## [0.7.2] - 2026-06-22
 
 ### Added
