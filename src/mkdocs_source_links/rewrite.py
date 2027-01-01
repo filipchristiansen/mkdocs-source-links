@@ -41,6 +41,7 @@ class _RewriteContext:  # pylint: disable=too-many-instance-attributes
     report_unknown_forge: Callable[[], None] | None
     report_skipped_shared_label: Callable[[str], None] | None
     image_ref_labels: frozenset[str]
+    is_site_file: Callable[[str], bool] | None
 
 
 def _parent_link_forge_url(path_part: str, fragment: str, ctx: _RewriteContext) -> str | None:
@@ -51,6 +52,8 @@ def _parent_link_forge_url(path_part: str, fragment: str, ctx: _RewriteContext) 
         repo_root=ctx.repo_root,
     )
     if resolved_pair is None:
+        return None
+    if ctx.is_site_file is not None and ctx.is_site_file(path_part):
         return None
     repo_path, resolved = resolved_pair
 
@@ -209,6 +212,7 @@ def rewrite_repo_parent_links(  # pylint: disable=too-many-arguments
     report_rewrite: Callable[[], None] | None = None,
     report_unknown_forge: Callable[[], None] | None = None,
     report_skipped_shared_label: Callable[[str], None] | None = None,
+    is_site_file: Callable[[str], bool] | None = None,
 ) -> str:
     """Replace complete inline ``[text](../…)`` links and ``[ref]: ../…`` definitions with
     forge URLs.
@@ -247,6 +251,10 @@ def rewrite_repo_parent_links(  # pylint: disable=too-many-arguments
     report_skipped_shared_label : Callable[[str], None] | None
         Optional callback invoked when a ``[label]: ../path`` definition is skipped because
         ``label`` is also used by an image reference on the page.
+    is_site_file : Callable[[str], bool] | None
+        Optional predicate invoked with the link target (as written in the markdown, without its
+        fragment). Return ``True`` when the target is part of the built site, so the link is left
+        unchanged.
 
     Returns
     -------
@@ -284,6 +292,7 @@ def rewrite_repo_parent_links(  # pylint: disable=too-many-arguments
         report_unknown_forge=report_unknown_forge,
         report_skipped_shared_label=report_skipped_shared_label,
         image_ref_labels=image_ref_labels,
+        is_site_file=is_site_file,
     )
 
     rewritten = _rewrite_inline_links(markdown, ctx)

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import posixpath
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from mkdocs.config import config_options
 from mkdocs.config.base import PlainConfigSchema
@@ -23,6 +26,20 @@ log = get_plugin_logger(__name__)
 def _plural(count: int, noun: str) -> str:
     """Return ``noun`` or ``noun`` + ``s`` for log message wording."""
     return noun if count == 1 else f"{noun}s"
+
+
+def _is_site_file(target: str, *, page: Page, files: Files) -> bool:
+    """Return whether ``target``, a link on ``page``, is a documentation file in the built site.
+
+    Looks the target up the way MkDocs does when it resolves links between documentation files.
+    """
+    page_dir = posixpath.dirname(page.file.src_uri)
+    # Mirrors MkDocs' own link lookup
+    # (_RelativePathTreeprocessor.path_to_url in mkdocs.structure.pages):
+    # drop the query, unquote, resolve against the page's directory.
+    path = unquote(urlsplit(target).path)
+    file = files.get_file_from_path(posixpath.normpath(posixpath.join(page_dir, path)))
+    return file is not None and not file.inclusion.is_excluded()
 
 
 class SourceLinksPlugin(BasePlugin):
@@ -132,7 +149,7 @@ class SourceLinksPlugin(BasePlugin):
             MkDocs site configuration; ``repo_url`` must be set for any
             rewriting to occur.
         files : Files
-            MkDocs file collection (required by the hook signature; unused).
+            MkDocs file collection, used to leave links between documentation files unchanged.
 
         Returns
         -------
@@ -141,7 +158,6 @@ class SourceLinksPlugin(BasePlugin):
             ``markdown`` when the plugin is disabled, ``repo_url`` is missing, or the page has no
             backing file.
         """
-        _ = files
         if not self.config.get("enabled", True):
             return markdown
         if not config.repo_url:
@@ -214,6 +230,7 @@ class SourceLinksPlugin(BasePlugin):
             report_rewrite=report_rewrite,
             report_unknown_forge=report_unknown_forge,
             report_skipped_shared_label=report_skipped_shared_label,
+            is_site_file=partial(_is_site_file, page=page, files=files),
         )
         if page_rewrites:
             src_path = page.file.src_path

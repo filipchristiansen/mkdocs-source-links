@@ -453,3 +453,50 @@ def test_mkdocs_build_rewrites_link_with_escaped_parens(tmp_path: Path) -> None:
     assert (
         'href="https://github.com/example/test-repo/blob/main/backend/weird%28name%29.py"' in html
     )
+
+
+def test_mkdocs_build_leaves_links_between_docs_files_unchanged(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    guide = docs / "guide"
+    guide.mkdir(parents=True)
+    reference = docs / "reference"
+    reference.mkdir()
+    (guide / "page.md").write_text(
+        "[page](../reference/api.md)\n"
+        "[anchor](../reference/api.md#usage)\n"
+        "[query](../reference/api.md?x=1)\n"
+        "[encoded](../reference/my%20notes.md)\n"
+        "[asset](../reference/data.csv)\n"
+        "[by ref][api]\n"
+        "[excluded](../reference/draft.md)\n"
+        "[directory](../reference/)\n"
+        "[repo file](../../config.py)\n"
+        "\n"
+        "[api]: ../reference/api.md\n"
+    )
+    (reference / "api.md").write_text("# API\n\n## Usage\n")
+    (reference / "my notes.md").write_text("# Notes\n")
+    (reference / "data.csv").write_text("a,b\n")
+    (reference / "draft.md").write_text("# Draft\n")
+    (tmp_path / "config.py").write_text("X = 1\n")
+    _write_mkdocs_yml(tmp_path)
+    with (tmp_path / "mkdocs.yml").open("a") as config:
+        config.write("exclude_docs: draft.md\n")
+
+    stderr = _run_mkdocs_build_stderr(tmp_path)
+    html = (tmp_path / "site" / "guide" / "page" / "index.html").read_text()
+
+    assert "does not exist" not in stderr
+    forge = "https://github.com/example/test-repo"
+    for label, href in {
+        "page": "../../reference/api/",
+        "anchor": "../../reference/api/#usage",
+        "query": "../../reference/api/?x=1",
+        "encoded": "../../reference/my%20notes/",
+        "asset": "../../reference/data.csv",
+        "by ref": "../../reference/api/",
+        "excluded": f"{forge}/blob/main/docs/reference/draft.md",
+        "directory": f"{forge}/tree/main/docs/reference",
+        "repo file": f"{forge}/blob/main/config.py",
+    }.items():
+        assert f'<a href="{href}">{label}</a>' in html
