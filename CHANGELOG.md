@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Support for Python 3.14 and 3.15: CI now runs the test suite on both, and the package declares them in its classifiers.
+- Changelog and documentation links on the PyPI project page.
+
 ### Changed
 
 - Require Python 3.11 or newer; drop support for Python 3.10, which has reached end of life.
