@@ -20,7 +20,8 @@ while IFS= read -r sha; do
   case "$author" in
     *"[bot]@users.noreply.github.com>") continue ;;
   esac
-  if git show -s --format='%(trailers:key=Signed-off-by,valueonly)' "$sha" | grep -qixF "$author"; then
+  signoffs="$(git show -s --format='%(trailers:key=Signed-off-by,valueonly)' "$sha")"
+  if grep -qixF "$author" <<<"$signoffs"; then
     continue
   fi
   missing=1
